@@ -1,0 +1,115 @@
+import fs from 'fs';
+
+// Function to calculate the logarithm with a custom base
+function calculateLog(base, value) {
+  return Math.log(value) / Math.log(base); // Using the change of base formula
+}
+
+// Function to calculate the coefficient a0
+function calculateConstantTerm(points) {
+  const n = points.length;
+
+  // Create the matrix for solving the system of equations (Vandermonde matrix)
+  let matrix = new Array(n).fill(0).map(() => new Array(n));
+  let results = new Array(n);
+
+  // Fill the matrix with x powers and the results array with y values
+  for (let i = 0; i < n; i++) {
+    const x = points[i][0]; // xi
+    const y = points[i][1]; // yi
+    results[i] = y;
+
+    for (let j = 0; j < n; j++) {
+      matrix[i][j] = Math.pow(x, j); // xi^j for the Vandermonde matrix
+    }
+  }
+
+  // Solve the system of equations using Gaussian elimination
+  const coefficients = gaussianElimination(matrix, results);
+
+  // The constant term is the first coefficient a0
+  return coefficients[0];
+}
+
+// Function to perform Gaussian Elimination to solve the system of equations
+function gaussianElimination(matrix, results) {
+  const n = matrix.length;
+
+  // Forward Elimination (to get upper triangular form)
+  for (let i = 0; i < n; i++) {
+    // Find the pivot row
+    let pivotRow = i;
+    for (let j = i + 1; j < n; j++) {
+      if (Math.abs(matrix[j][i]) > Math.abs(matrix[pivotRow][i])) {
+        pivotRow = j;
+      }
+    }
+
+    // Swap the rows if necessary
+    [matrix[i], matrix[pivotRow]] = [matrix[pivotRow], matrix[i]];
+    [results[i], results[pivotRow]] = [results[pivotRow], results[i]];
+
+    // Eliminate the column below the pivot
+    for (let j = i + 1; j < n; j++) {
+      const ratio = matrix[j][i] / matrix[i][i];
+      for (let k = i; k < n; k++) {
+        matrix[j][k] -= ratio * matrix[i][k];
+      }
+      results[j] -= ratio * results[i];
+    }
+  }
+
+  // Back Substitution (to solve for the coefficients)
+  const coefficients = new Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    coefficients[i] = results[i] / matrix[i][i];
+    for (let j = i - 1; j >= 0; j--) {
+      results[j] -= matrix[j][i] * coefficients[i];
+    }
+  }
+
+  return coefficients;
+}
+
+// Main function to execute the logic
+function main(points) {
+  const a0 = calculateConstantTerm(points);
+
+  // Output the constant term
+  console.log('The constant term a0 is:', a0);
+}
+
+
+
+function findValue(data) {
+
+  function convertToDecimal(value, base) {
+    return parseInt(value, base); // JavaScript's built-in parseInt function can handle base conversion
+}
+
+// Function to calculate the log of a value with a given base
+  function calculateLog(base, value) {
+    // Convert the value to decimal (base 10) from the provided base
+    const decimalValue = convertToDecimal(value, base);
+    
+    // If the decimalValue is greater than 0, calculate the log
+    if (decimalValue > 0) {
+        return Math.log(decimalValue) / Math.log(base); // Using change of base formula
+    } else {
+        return NaN; // Logarithm undefined for 0 or negative values
+    }
+}
+
+// Iterate over the data and compute the log for each item
+let arr = [];
+for (let key in data) {
+    const base = parseInt(data[key].base); // Convert base to integer
+    const value = data[key].value; // Value is already a string
+    // Calculate the log and output it
+    const logValue = calculateLog(base, value);
+    arr.push([key, logValue]);
+}
+main(arr);
+}
+findValue('t1.json');
+findValue('t2.json');
